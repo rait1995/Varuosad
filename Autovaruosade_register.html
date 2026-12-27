@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autovaruosade register</title>
+  <style>
+    /* Modernne kõrge kontrastsusega töökodastiil (automaatne heleda/tumeda teema tugi) */
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --primary-text: #1e3a8a;
+
+      --ok-bg: #dcfce7;
+      --ok-border: #22c55e;
+      --ok-text: #14532d;
+      --ok-solid: #16a34a;
+
+      --warn-bg: #fef9c3;
+      --warn-border: #eab308;
+      --warn-text: #713f12;
+      --warn-solid: #ca8a04;
+
+      --err-bg: #fee2e2;
+      --err-border: #ef4444;
+      --err-text: #7f1d1d;
+      --err-solid: #dc2626;
+
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-alt: #0f172a;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --border: #334155;
+        --border-light: #273549;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --primary-soft: #1e3a8a;
+        --primary-text: #dbeafe;
+
+        --ok-bg: rgba(22, 163, 74, 0.18);
+        --ok-border: #22c55e;
+        --ok-text: #bbf7d0;
+
+        --warn-bg: rgba(234, 179, 8, 0.18);
+        --warn-border: #facc15;
+        --warn-text: #fef08a;
+
+        --err-bg: rgba(239, 68, 68, 0.18);
+        --err-border: #f87171;
+        --err-text: #fecaca;
+
+        --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 64px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Päis */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .sync-badge.cloud .sync-dot {
+      background: #22c55e;
+    }
+
+    .sync-badge.local .sync-dot {
+      background: #3b82f6;
+    }
+
+    /* Statistika riba */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-value.ok { color: var(--ok-solid); }
+    .stat-value.warn { color: var(--warn-solid); }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Kaardid / sektsioonid */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Suur koodiotsing */
+    .search-panel {
+      border: 2px solid var(--primary);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 190px;
+      min-height: 50px;
+      padding: 10px 14px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-result {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      display: none;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-result.visible {
+      display: flex;
+    }
+
+    .search-result.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .search-result.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .search-result.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .result-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #fff;
+    }
+
+    .result-body {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .result-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .result-meta {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* Nupud */
+    .btn {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--ok-solid);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--err-solid);
+      border: 1.5px solid var(--err-border);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Vorm */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus,
+    .textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    /* Foto lisamine */
+    .photo-box {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .photo-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .photo-preview {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+    }
+
+    .photo-preview.visible {
+      display: flex;
+    }
+
+    .photo-preview img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .photo-status {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .photo-status.ok {
+      color: var(--ok-solid);
+    }
+
+    .photo-status.err {
+      color: var(--err-solid);
+    }
+
+    /* Filtrid */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Varuosade kaartide nimekiri */
+    .parts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .part-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .part-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .part-thumb {
+      width: 76px;
+      height: 76px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border-light);
+      background: var(--surface-alt);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .part-thumb-empty {
+      width: 76px;
+      height: 76px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .part-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .part-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .part-code {
+      font-size: 1.12rem;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .part-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .part-notes {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .part-loc {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .part-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+      flex-wrap: wrap;
+    }
+
+    .qty-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      min-width: 48px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-btn:active {
+      opacity: 0.8;
+    }
+
+    .qty-val {
+      min-width: 54px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-val.zero {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Eksport/import */
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .backup-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Toast teavitused */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #14532d;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.warn {
+      background: #854d0e;
+    }
+
+    .toast.err {
+      background: #991b1b;
+    }
+
+    /* Modaalid */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      z-index: 950;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: #fff;
+      color: #0f172a;
+      font-size: 1.6rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .confirm-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .confirm-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .confirm-box p {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Päis ja statistika -->
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🔧</div>
+          <div>
+            <h1>Autovaruosade register</h1>
+            <p>Otsi koodi järgi, lisa fotosid ja halda laoseisu</p>
+          </div>
+        </div>
+        <div id="syncBadge" class="sync-badge local" title="Salvestuse olek">
+          <span class="sync-dot"></span>
+          <span id="syncText">Kohalik mälu</span>
+        </div>
+      </div>
+
+      <div class="stats-bar" aria-label="Laoseisu statistika">
+        <div class="stat-item">
+          <div id="statTotalParts" class="stat-value">0</div>
+          <div class="stat-label">Nimetusi</div>
+        </div>
+        <div class="stat-item">
+          <div id="statTotalQty" class="stat-value ok">0</div>
+          <div class="stat-label">Kokku tk</div>
+        </div>
+        <div class="stat-item">
+          <div id="statOutOfStock" class="stat-value warn">0</div>
+          <div class="stat-label">Otsas (0 tk)</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. Tark koodiotsing -->
+    <section class="panel search-panel" aria-label="Varuosa otsing">
+      <label for="searchInput" class="panel-title">🔍 Otsi koodi või nimetuse järgi</label>
+      <div class="search-row">
+        <input
+          id="searchInput"
+          type="search"
+          class="search-input"
+          placeholder="Nt 1k0615301 või Piduriketas"
+          autocomplete="off"
+        />
+        <button type="button" id="searchBtn" class="btn btn-primary">Otsi</button>
+        <button type="button" id="clearSearchBtn" class="btn btn-secondary">Puhasta</button>
+      </div>
+      <div id="searchResult" class="search-result" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- 2. Varuosa lisamine / muutmine -->
+    <section class="panel" aria-label="Varuosa lisamine ja muutmine">
+      <h2 id="formHeading" class="panel-title">➕ Lisa uus varuosa</h2>
+      <form id="partForm" class="form-grid" novalidate>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="partCode">Varuosa kood *</label>
+            <input id="partCode" type="text" class="input" placeholder="nt 1K0-615-301" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="partName">Nimetus</label>
+            <input id="partName" type="text" class="input" placeholder="nt Piduriketas" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="partNotes">Auto mudel / märkmed</label>
+          <input id="partNotes" type="text" class="input" placeholder="nt VW Golf 5 / Audi A3 2004–2012" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="partQty">Kogus (tk)</label>
+            <input id="partQty" type="number" class="input" min="0" value="1" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label for="partLoc">Asukoht (nt riiul)</label>
+            <input id="partLoc" type="text" class="input" placeholder="nt Riiul A2" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="partImage">Foto (kaamera või galerii)</label>
+          <div class="photo-box">
+            <!-- Ilma range capture piiranguta, et telefonis saaks valida nii kaamera kui galerii -->
+            <input id="partImage" type="file" accept="image/*" class="hidden" />
+            <div class="photo-controls">
+              <button type="button" id="pickPhotoBtn" class="btn btn-secondary btn-sm">📷 Vali foto / kaamera</button>
+              <button type="button" id="removePhotoBtn" class="btn btn-danger-outline btn-sm hidden">Eemalda foto</button>
+            </div>
+            <div id="photoStatus" class="photo-status">Foto valimata</div>
+            <div id="photoPreview" class="photo-preview">
+              <img id="photoPreviewImg" src="" alt="Valitud foto eelvaade" />
+              <div>
+                <div style="font-size:0.9rem;font-weight:700;color:var(--ok-solid);">Foto on valmis ✓</div>
+                <div id="photoSizeNote" style="font-size:0.8rem;color:var(--text-muted);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <button type="submit" id="savePartBtn" class="btn btn-success btn-full">Salvesta varuosa</button>
+          <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-full hidden">Tühista muutmine</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Filtrid ja nimekiri -->
+    <section aria-label="Varuosade nimekiri" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="filter-bar">
+        <div class="filter-pills" role="group" aria-label="Filtreeri varuosi">
+          <button type="button" class="filter-pill active" data-filter="all">Kõik</button>
+          <button type="button" class="filter-pill" data-filter="in">Kohal (&gt;0)</button>
+          <button type="button" class="filter-pill" data-filter="out">Otsas (0)</button>
+        </div>
+        <span id="shownCount" style="font-size:0.84rem;font-weight:700;color:var(--text-muted);"></span>
+      </div>
+
+      <div id="partsList" class="parts-list"></div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <div id="emptyTitle" style="font-weight:800;color:var(--text);margin-bottom:4px;">Nimekiri on tühi</div>
+        <div id="emptyDesc" style="font-size:0.9rem;">Lisa ülevalt esimene varuosa või impordi varukoopia.</div>
+      </div>
+    </section>
+
+    <!-- 4. Varukoopia ja eksport -->
+    <section class="panel" aria-label="Varukoopia ja eksport">
+      <h2 class="panel-title" style="margin-bottom:6px;">💾 Varukoopia ja eksport</h2>
+      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-muted);">
+        Salvesta andmed arvutisse või telefoni JSON-failina või ava tabelina Excelis (CSV).
+      </p>
+      <div class="backup-grid">
+        <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">Ekspordi JSON</button>
+        <button type="button" id="importJsonBtn" class="btn btn-secondary btn-sm">Impordi JSON</button>
+        <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">Ekspordi Excel (CSV)</button>
+        <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </section>
+  </div>
+
+  <!-- Teavitusrida (Toast) -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Suur pildivaatur (Modal) -->
+  <div id="lightboxModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Suur foto">
+    <button type="button" id="lightboxCloseBtn" class="lightbox-close" aria-label="Sulge">&times;</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Varuosa foto suurelt" />
+  </div>
+
+  <!-- Kustutamise kinnitusaken -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Kinnita kustutamine">
+    <div class="confirm-box">
+      <h3>Kustuta varuosa?</h3>
+      <p>Kas oled kindel, et soovid kustutada varuosa <strong id="confirmCodeText"></strong>?</p>
+      <div class="confirm-actions">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary btn-sm">Tühista</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-sm" style="background:var(--err-solid);color:#fff;">Kustuta</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'autovaruosad_register_v3';
+      const COLLECTION_NAME = 'autovaruosad';
+
+      // Rakenduse olek
+      let parts = [];
+      let activeFilter = 'all'; // 'all' | 'in' | 'out'
+      let editingNormKey = null;
+      let pendingImageData = null; // null = muutmata, '' = eemaldatud, 'data:...' = uus pilt
+      let pendingDeleteKey = null;
+      let toastTimer = null;
+
+      // Pilveolek (Firebase)
+      let db = null;
+      let auth = null;
+      let currentUser = null;
+      let useCloud = false;
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+      // DOM elemendid
+      const syncBadge = document.getElementById('syncBadge');
+      const syncText = document.getElementById('syncText');
+      const statTotalParts = document.getElementById('statTotalParts');
+      const statTotalQty = document.getElementById('statTotalQty');
+      const statOutOfStock = document.getElementById('statOutOfStock');
+
+      const searchInput = document.getElementById('searchInput');
+      const searchBtn = document.getElementById('searchBtn');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const searchResult = document.getElementById('searchResult');
+
+      const formHeading = document.getElementById('formHeading');
+      const partForm = document.getElementById('partForm');
+      const partCodeInput = document.getElementById('partCode');
+      const partNameInput = document.getElementById('partName');
+      const partNotesInput = document.getElementById('partNotes');
+      const partQtyInput = document.getElementById('partQty');
+      const partLocInput = document.getElementById('partLoc');
+
+      const partImageInput = document.getElementById('partImage');
+      const pickPhotoBtn = document.getElementById('pickPhotoBtn');
+      const removePhotoBtn = document.getElementById('removePhotoBtn');
+      const photoStatus = document.getElementById('photoStatus');
+      const photoPreview = document.getElementById('photoPreview');
+      const photoPreviewImg = document.getElementById('photoPreviewImg');
+      const photoSizeNote = document.getElementById('photoSizeNote');
+
+      const savePartBtn = document.getElementById('savePartBtn');
+      const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+      const filterPills = Array.from(document.querySelectorAll('.filter-pill'));
+      const shownCount = document.getElementById('shownCount');
+      const partsList = document.getElementById('partsList');
+      const emptyState = document.getElementById('emptyState');
+      const emptyTitle = document.getElementById('emptyTitle');
+      const emptyDesc = document.getElementById('emptyDesc');
+
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const importJsonBtn = document.getElementById('importJsonBtn');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      const importFileInput = document.getElementById('importFileInput');
+
+      const toastEl = document.getElementById('toast');
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmCodeText = document.getElementById('confirmCodeText');
+      const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+      const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+      // Abifunktsioonid
+      function normalizeCode(str) {
+        return String(str || '')
+          .toUpperCase()
+          .replace(/[\s\-\/\.]+/g, '')
+          .trim();
+      }
+
+      function escapeHtml(text) {
+        return String(text || '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[c]));
+      }
+
+      function showToast(msg, type = 'ok') {
+        toastEl.textContent = msg;
+        toastEl.className = 'toast show' + (type === 'warn' ? ' warn' : type === 'err' ? ' err' : '');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.className = 'toast';
+        }, 2800);
+      }
+
+      function setSyncStatus(mode, text) {
+        syncBadge.className = 'sync-badge ' + mode;
+        syncText.textContent = text;
+      }
+
+      // localStorage abifunktsioonid
+      function loadLocal() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveLocal(list) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          return true;
+        } catch (err) {
+          showToast('Kohalik mälu on täis – tee JSON varukoopia!', 'warn');
+          return false;
+        }
+      }
+
+      // Pildi pakkimine Canvas abil (max 500px, JPEG 0.7)
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Pildifaili ei saanud lugeda.'));
+          reader.onload = (ev) => {
+            const rawDataUrl = ev.target.result;
+            const img = new Image();
+            img.onerror = () => {
+              if (typeof rawDataUrl === 'string' && rawDataUrl.startsWith('data:image')) {
+                resolve(rawDataUrl);
+              } else {
+                reject(new Error('Vigane pildifail.'));
+              }
+            };
+            img.onload = () => {
+              try {
+                const maxSize = 500;
+                const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                const w = Math.max(1, Math.round(img.width * scale));
+                const h = Math.max(1, Math.round(img.height * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL('image/jpeg', 0.7));
+              } catch (canvasErr) {
+                resolve(rawDataUrl);
+              }
+            };
+            img.src = rawDataUrl;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function updatePhotoUI(dataUrl, message = 'Foto valimata', state = '') {
+        if (dataUrl) {
+          photoPreviewImg.src = dataUrl;
+          const kb = Math.round((dataUrl.length * 0.75) / 1024);
+          photoSizeNote.textContent = 'Pakitud suurus ~' + kb + ' KB (klõpsa suurelt vaatamiseks)';
+          photoPreview.classList.add('visible');
+          removePhotoBtn.classList.remove('hidden');
+          photoStatus.textContent = message || 'Foto lisatud ✓';
+          photoStatus.className = 'photo-status ok';
+        } else {
+          photoPreviewImg.src = '';
+          photoPreview.classList.remove('visible');
+          removePhotoBtn.classList.add('hidden');
+          photoStatus.textContent = message;
+          photoStatus.className = 'photo-status' + (state ? ' ' + state : '');
+        }
+      }
+
+      // Firebase käivitus (automaatne fallback localStorage peale)
+      async function initStorage() {
+        // Esmalt laeme kohaliku vahemälu, et leht oleks kohe kiire
+        parts = loadLocal();
+        render();
+
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            setSyncStatus('local', 'Kohalik mälu');
+            return;
+          }
+
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          if (!currentUser) {
+            setSyncStatus('local', 'Kohalik mälu');
+            return;
+          }
+
+          useCloud = true;
+          setSyncStatus('cloud', 'Pilves sünkroonitud');
+
+          const partsCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, COLLECTION_NAME);
+          onSnapshot(
+            partsCol,
+            (snapshot) => {
+              const cloudParts = [];
+              snapshot.forEach((d) => {
+                const data = d.data();
+                if (data && data.code) {
+                  cloudParts.push({
+                    code: String(data.code),
+                    normKey: normalizeCode(data.code),
+                    name: String(data.name || ''),
+                    notes: String(data.notes || ''),
+                    qty: Math.max(0, parseInt(data.qty, 10) || 0),
+                    loc: String(data.loc || ''),
+                    image: typeof data.image === 'string' && data.image.startsWith('data:image') ? data.image : null,
+                    updatedAt: Number(data.updatedAt) || Date.now()
+                  });
+                }
+              });
+              cloudParts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+              parts = cloudParts;
+              saveLocal(parts);
+              render();
+            },
+            () => {
+              useCloud = false;
+              setSyncStatus('local', 'Kohalik mälu');
+              showToast('Pilveühendus katkes – kasutan kohalikku mälu.', 'warn');
+            }
+          );
+        } catch (err) {
+          useCloud = false;
+          setSyncStatus('local', 'Kohalik mälu');
+        }
+      }
+
+      // Kirje salvestamine pilve ja/või kohalikult
+      async function persistItem(item, oldNormKey = null) {
+        if (oldNormKey && oldNormKey !== item.normKey) {
+          parts = parts.filter((p) => p.normKey !== oldNormKey);
+        }
+        const idx = parts.findIndex((p) => p.normKey === item.normKey);
+        if (idx >= 0) {
+          parts[idx] = item;
+        } else {
+          parts.unshift(item);
+        }
+        saveLocal(parts);
+        render();
+
+        if (useCloud && currentUser && db) {
+          try {
+            if (oldNormKey && oldNormKey !== item.normKey) {
+              await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, COLLECTION_NAME, oldNormKey));
+            }
+            await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, COLLECTION_NAME, item.normKey), item);
+          } catch (err) {
+            showToast('Salvestatud kohalikult (pilve sünkroonimine ebaõnnestus).', 'warn');
+          }
+        }
+      }
+
+      async function removeItem(normKey) {
+        parts = parts.filter((p) => p.normKey !== normKey);
+        saveLocal(parts);
+        render();
+
+        if (useCloud && currentUser && db) {
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, COLLECTION_NAME, normKey));
+          } catch (err) {
+            showToast('Kustutatud kohalikult (pilve kustutamine ebaõnnestus).', 'warn');
+          }
+        }
+      }
+
+      // Foto nupud
+      pickPhotoBtn.addEventListener('click', () => partImageInput.click());
+
+      photoPreviewImg.addEventListener('click', () => {
+        if (photoPreviewImg.src) openLightbox(photoPreviewImg.src);
+      });
+
+      partImageInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        photoStatus.textContent = 'Töötlen ja pakin fotot...';
+        photoStatus.className = 'photo-status';
+        try {
+          const dataUrl = await compressImageFile(file);
+          pendingImageData = dataUrl;
+          updatePhotoUI(dataUrl, 'Foto lisatud ✓');
+        } catch (err) {
+          pendingImageData = null;
+          updatePhotoUI(null, err.message || 'Foto lisamine ebaõnnestus', 'err');
+          showToast('Foto lisamine ebaõnnestus', 'err');
+        }
+      });
+
+      removePhotoBtn.addEventListener('click', () => {
+        pendingImageData = '';
+        partImageInput.value = '';
+        updatePhotoUI(null, 'Foto eemaldatud');
+      });
+
+      // Vormi lähtestamine ja salvestamine
+      function resetForm() {
+        editingNormKey = null;
+        pendingImageData = null;
+        partCodeInput.value = '';
+        partNameInput.value = '';
+        partNotesInput.value = '';
+        partQtyInput.value = '1';
+        partLocInput.value = '';
+        partImageInput.value = '';
+        updatePhotoUI(null, 'Foto valimata');
+        formHeading.textContent = '➕ Lisa uus varuosa';
+        savePartBtn.textContent = 'Salvesta varuosa';
+        cancelEditBtn.classList.add('hidden');
+      }
+
+      cancelEditBtn.addEventListener('click', resetForm);
+
+      partForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rawCode = partCodeInput.value.trim();
+        const normKey = normalizeCode(rawCode);
+        if (!normKey) {
+          showToast('Palun sisesta varuosa kood!', 'err');
+          partCodeInput.focus();
+          return;
+        }
+
+        const existing = parts.find((p) => p.normKey === normKey);
+        const oldItem = editingNormKey ? parts.find((p) => p.normKey === editingNormKey) : null;
+
+        let imageToSave = null;
+        if (pendingImageData && pendingImageData.startsWith('data:image')) {
+          imageToSave = pendingImageData;
+        } else if (pendingImageData === '') {
+          imageToSave = null;
+        } else if (existing && existing.image) {
+          imageToSave = existing.image;
+        } else if (oldItem && oldItem.image) {
+          imageToSave = oldItem.image;
+        }
+
+        const item = {
+          code: rawCode,
+          normKey,
+          name: partNameInput.value.trim(),
+          notes: partNotesInput.value.trim(),
+          qty: Math.max(0, parseInt(partQtyInput.value, 10) || 0),
+          loc: partLocInput.value.trim(),
+          image: imageToSave,
+          updatedAt: Date.now()
+        };
+
+        await persistItem(item, editingNormKey);
+        resetForm();
+        showToast(existing || oldItem ? 'Varuosa uuendatud!' : 'Varuosa salvestatud!');
+      });
+
+      function startEdit(item) {
+        editingNormKey = item.normKey;
+        pendingImageData = null;
+        partCodeInput.value = item.code || '';
+        partNameInput.value = item.name || '';
+        partNotesInput.value = item.notes || '';
+        partQtyInput.value = String(item.qty != null ? item.qty : 1);
+        partLocInput.value = item.loc || '';
+        partImageInput.value = '';
+        if (item.image) {
+          updatePhotoUI(item.image, 'Olemasolev foto ✓');
+        } else {
+          updatePhotoUI(null, 'Foto valimata');
+        }
+        formHeading.textContent = '✏️ Muuda varuosa: ' + item.code;
+        savePartBtn.textContent = 'Uuenda varuosa';
+        cancelEditBtn.classList.remove('hidden');
+        partForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function quickAddCode(rawCode) {
+        resetForm();
+        partCodeInput.value = rawCode.trim();
+        partForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        partNameInput.focus();
+      }
+
+      async function changeQty(normKey, delta) {
+        const item = parts.find((p) => p.normKey === normKey);
+        if (!item) return;
+        const updated = {
+          ...item,
+          qty: Math.max(0, (parseInt(item.qty, 10) || 0) + delta),
+          updatedAt: Date.now()
+        };
+        await persistItem(updated);
+        showToast('Kogus: ' + updated.qty + ' tk');
+      }
+
+      // Kustutamise kinnitus
+      function requestDelete(item) {
+        pendingDeleteKey = item.normKey;
+        confirmCodeText.textContent = item.code;
+        confirmModal.classList.add('open');
+      }
+
+      cancelDeleteBtn.addEventListener('click', () => {
+        pendingDeleteKey = null;
+        confirmModal.classList.remove('open');
+      });
+
+      confirmDeleteBtn.addEventListener('click', async () => {
+        if (!pendingDeleteKey) return;
+        const key = pendingDeleteKey;
+        pendingDeleteKey = null;
+        confirmModal.classList.remove('open');
+        await removeItem(key);
+        showToast('Varuosa kustutatud!');
+      });
+
+      // Lightbox
+      function openLightbox(src) {
+        if (!src) return;
+        lightboxImg.src = src;
+        lightboxModal.classList.add('open');
+      }
+
+      lightboxCloseBtn.addEventListener('click', () => lightboxModal.classList.remove('open'));
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) lightboxModal.classList.remove('open');
+      });
+
+      // Otsing ja filtrid
+      searchInput.addEventListener('input', render);
+      searchBtn.addEventListener('click', render);
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          render();
+        }
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        render();
+        searchInput.focus();
+      });
+
+      filterPills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          filterPills.forEach((b) => b.classList.toggle('active', b === btn));
+          render();
+        });
+      });
+
+      // Renderdamine
+      function render() {
+        const totalParts = parts.length;
+        const totalQty = parts.reduce((sum, p) => sum + (parseInt(p.qty, 10) || 0), 0);
+        const outCount = parts.filter((p) => (parseInt(p.qty, 10) || 0) === 0).length;
+
+        statTotalParts.textContent = String(totalParts);
+        statTotalQty.textContent = String(totalQty);
+        statOutOfStock.textContent = String(outCount);
+
+        const rawQuery = searchInput.value.trim();
+        const normQuery = normalizeCode(rawQuery);
+        const lowerQuery = rawQuery.toLowerCase();
+
+        // Suur otsingu tulemuskast
+        if (!rawQuery) {
+          searchResult.className = 'search-result';
+          searchResult.innerHTML = '';
+        } else {
+          const exact = normQuery ? parts.find((p) => p.normKey === normQuery) : null;
+          const partialMatches = parts.filter((p) => {
+            const codeMatch = normQuery && p.normKey.includes(normQuery);
+            const nameMatch = (p.name || '').toLowerCase().includes(lowerQuery);
+            const notesMatch = (p.notes || '').toLowerCase().includes(lowerQuery);
+            const locMatch = (p.loc || '').toLowerCase().includes(lowerQuery);
+            return codeMatch || nameMatch || notesMatch || locMatch;
+          });
+          const best = exact || (partialMatches.length > 0 ? partialMatches[0] : null);
+
+          if (best) {
+            const q = parseInt(best.qty, 10) || 0;
+            const thumb = best.image
+              ? `<img src="${best.image}" class="result-thumb" id="resThumb" alt="Varuosa foto" />`
+              : '';
+            const details = [
+              best.name ? escapeHtml(best.name) : '',
+              `kogus: <b>${q} tk</b>`,
+              best.loc ? `asukoht: ${escapeHtml(best.loc)}` : ''
+            ].filter(Boolean).join(' · ');
+
+            if (q > 0) {
+              searchResult.className = 'search-result visible ok';
+              searchResult.innerHTML = `
+                ${thumb}
+                <div class="result-body">
+                  <div class="result-title">✅ ON KOHAL — ${escapeHtml(best.code)}</div>
+                  <div class="result-meta">${details}</div>
+                </div>
+              `;
+            } else {
+              searchResult.className = 'search-result visible warn';
+              searchResult.innerHTML = `
+                ${thumb}
+                <div class="result-body">
+                  <div class="result-title">⚠️ NIMEKIRJAS, AGA OTSAS (0 tk) — ${escapeHtml(best.code)}</div>
+                  <div class="result-meta">${details}</div>
+                </div>
+              `;
+            }
+
+            const resThumb = document.getElementById('resThumb');
+            if (resThumb) resThumb.addEventListener('click', () => openLightbox(best.image));
+          } else {
+            searchResult.className = 'search-result visible err';
+            searchResult.innerHTML = `
+              <div class="result-body">
+                <div class="result-title">❌ POLE KOHAL — koodi "${escapeHtml(rawQuery)}" pole nimekirjas.</div>
+                <div class="result-meta">Saad selle koodi kohe uue varuosana lisada.</div>
+              </div>
+              <button type="button" id="quickAddBtn" class="btn btn-primary btn-sm">Lisa see kood kohe</button>
+            `;
+            document.getElementById('quickAddBtn').addEventListener('click', () => quickAddCode(rawQuery));
+          }
+        }
+
+        // Nimekirja filtreerimine
+        const filtered = parts.filter((p) => {
+          const q = parseInt(p.qty, 10) || 0;
+          if (activeFilter === 'in' && q <= 0) return false;
+          if (activeFilter === 'out' && q > 0) return false;
+          if (!rawQuery) return true;
+          const codeMatch = normQuery && p.normKey.includes(normQuery);
+          const nameMatch = (p.name || '').toLowerCase().includes(lowerQuery);
+          const notesMatch = (p.notes || '').toLowerCase().includes(lowerQuery);
+          const locMatch = (p.loc || '').toLowerCase().includes(lowerQuery);
+          return codeMatch || nameMatch || notesMatch || locMatch;
+        });
+
+        shownCount.textContent = `Näitan: ${filtered.length} tk`;
+        partsList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+          if (rawQuery) {
+            emptyTitle.textContent = 'Otsingule vastet ei leitud';
+            emptyDesc.textContent = 'Vajuta "Puhasta" või "Lisa see kood kohe".';
+          } else if (activeFilter !== 'all') {
+            emptyTitle.textContent = 'Selles filtris varuosi pole';
+            emptyDesc.textContent = 'Vali ülevalt "Kõik", et näha kogu nimekirja.';
+          } else {
+            emptyTitle.textContent = 'Nimekiri on tühi';
+            emptyDesc.textContent = 'Lisa ülevalt esimene varuosa või impordi varukoopia.';
+          }
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        filtered.forEach((part) => {
+          const q = parseInt(part.qty, 10) || 0;
+          const card = document.createElement('article');
+          card.className = 'part-card';
+
+          const thumbHtml = part.image
+            ? `<img src="${part.image}" class="part-thumb" alt="Foto" />`
+            : `<div class="part-thumb-empty">Foto puudub</div>`;
+
+          const badgeHtml = q > 0
+            ? `<span class="badge ok">Kohal</span>`
+            : `<span class="badge warn">Otsas</span>`;
+
+          card.innerHTML = `
+            <div class="part-top">
+              ${thumbHtml}
+              <div class="part-info">
+                <div class="part-code-row">
+                  <span class="part-code">${escapeHtml(part.code)}</span>
+                  ${badgeHtml}
+                </div>
+                ${part.name ? `<div class="part-name">${escapeHtml(part.name)}</div>` : ''}
+                ${part.notes ? `<div class="part-notes">${escapeHtml(part.notes)}</div>` : ''}
+                ${part.loc ? `<div class="part-loc">📍 ${escapeHtml(part.loc)}</div>` : ''}
+              </div>
+            </div>
+            <div class="part-controls">
+              <div class="qty-group">
+                <button type="button" class="qty-btn" data-act="dec" aria-label="Vähenda kogust">-1</button>
+                <div class="qty-val${q === 0 ? ' zero' : ''}">${q} tk</div>
+                <button type="button" class="qty-btn" data-act="inc" aria-label="Suurenda kogust">+1</button>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-act="edit">Muuda</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" data-act="del">Kustuta</button>
+              </div>
+            </div>
+          `;
+
+          const thumbEl = card.querySelector('.part-thumb');
+          if (thumbEl) thumbEl.addEventListener('click', () => openLightbox(part.image));
+          card.querySelector('[data-act="dec"]').addEventListener('click', () => changeQty(part.normKey, -1));
+          card.querySelector('[data-act="inc"]').addEventListener('click', () => changeQty(part.normKey, 1));
+          card.querySelector('[data-act="edit"]').addEventListener('click', () => startEdit(part));
+          card.querySelector('[data-act="del"]').addEventListener('click', () => requestDelete(part));
+
+          partsList.appendChild(card);
+        });
+      }
+
+      // Eksport (JSON ja CSV) ning Import (JSON)
+      exportJsonBtn.addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(parts, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `autovaruosad-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSON varukoopia eksporditud!');
+        } catch (err) {
+          showToast('Eksportimine ebaõnnestus', 'err');
+        }
+      });
+
+      exportCsvBtn.addEventListener('click', () => {
+        try {
+          const csvEscape = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+          const header = ['Kood', 'Nimetus', 'Auto mudel / märkmed', 'Kogus (tk)', 'Asukoht'];
+          const rows = parts.map((p) => [
+            csvEscape(p.code),
+            csvEscape(p.name),
+            csvEscape(p.notes),
+            String(parseInt(p.qty, 10) || 0),
+            csvEscape(p.loc)
+          ].join(';'));
+          const csvContent = '\uFEFF' + [header.join(';'), ...rows].join('\r\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `autovaruosad-${new Date().toISOString().slice(0, 10)}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Excel (CSV) fail eksporditud!');
+        } catch (err) {
+          showToast('CSV eksportimine ebaõnnestus', 'err');
+        }
+      });
+
+      importJsonBtn.addEventListener('click', () => importFileInput.click());
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!Array.isArray(data)) throw new Error('Vale JSON-fail');
+            const validItems = data
+              .filter((it) => it && typeof it.code === 'string' && normalizeCode(it.code))
+              .map((it) => ({
+                code: it.code.trim(),
+                normKey: normalizeCode(it.code),
+                name: typeof it.name === 'string' ? it.name.trim() : '',
+                notes: typeof it.notes === 'string' ? it.notes.trim() : '',
+                qty: Math.max(0, parseInt(it.qty, 10) || 0),
+                loc: typeof it.loc === 'string' ? it.loc.trim() : '',
+                image: typeof it.image === 'string' && it.image.startsWith('data:image') ? it.image : null,
+                updatedAt: Number(it.updatedAt) || Date.now()
+              }));
+
+            for (const item of validItems) {
+              await persistItem(item);
+            }
+            showToast(`Imporditud ${validItems.length} varuosa!`);
+          } catch (err) {
+            showToast('Vigane JSON-fail!', 'err');
+          } finally {
+            importFileInput.value = '';
+          }
+        };
+        reader.onerror = () => {
+          showToast('Faili lugemine ebaõnnestus', 'err');
+          importFileInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Käivita rakendus
+      initStorage();
+    })();
+  </script>
+</body>
+</html>
